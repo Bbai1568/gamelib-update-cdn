@@ -4,5 +4,6 @@
   "uiFile": "index.html",
   "note": "修复数据不一致（旧缓存强制刷新为177款），修复勾选框点不了",
   "patch": "patch.json",
-  "count": 177
+  "count": 177,
+  "cdnHash": "1b791107"
 }
