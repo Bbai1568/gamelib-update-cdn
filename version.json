@@ -1,8 +1,1 @@
-{
-  "version": 16,
-  "uiVersion": 25,
-  "uiFile": "index.html",
-  "note": "选妃窗口点卡片外空白区域即可关闭",
-  "patch": "patch.json",
-  "count": 177
-}
+{"version": 16, "uiVersion": 25, "uiFile": "index.html", "note": "\u9009\u5983\u7a97\u53e3\u70b9\u5361\u7247\u5916\u7a7a\u767d\u533a\u57df\u5373\u53ef\u5173\u95ed", "patch": "patch.json", "count": 177, "_probe": "realtime-check"}
