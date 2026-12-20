@@ -19,20 +19,15 @@ html,body{margin:0;padding:0;min-height:100%;background:#0c0d12;color:var(--w);
   font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
   -webkit-font-smoothing:antialiased;overflow-x:hidden}
 /* ===== 底层抽象流体渐变（纯CSS，零图片内存）===== */
-body:before{content:"";position:fixed;inset:-30%;z-index:-2;pointer-events:none;will-change:transform;
+/* 静态渐变：去掉全屏持续动画，避免低端机打开时持续重绘卡顿 */
+body:before{content:"";position:fixed;inset:-30%;z-index:-2;pointer-events:none;
   background:
     radial-gradient(ellipse 42% 34% at 18% 20%,rgba(64,96,150,.55),transparent 70%),
     radial-gradient(ellipse 38% 42% at 84% 16%,rgba(120,74,128,.42),transparent 72%),
     radial-gradient(ellipse 46% 38% at 72% 80%,rgba(44,104,112,.44),transparent 70%),
     radial-gradient(ellipse 40% 40% at 18% 88%,rgba(132,88,64,.34),transparent 72%),
     radial-gradient(ellipse 30% 26% at 50% 50%,rgba(70,70,96,.28),transparent 70%),
-    linear-gradient(158deg,#161821 0%,#0b0c11 56%,#101219 100%);
-  animation:fluid 24s ease-in-out infinite alternate}
-@keyframes fluid{
-  0%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}
-  50%{transform:translate3d(2%,-2%,0) scale(1.07) rotate(2.5deg)}
-  100%{transform:translate3d(-2%,2%,0) scale(1.03) rotate(-2deg)}
-}
+    linear-gradient(158deg,#161821 0%,#0b0c11 56%,#101219 100%)}
 /* ===== 统一玻璃材质 ===== */
 .g{background:var(--glass);border:1px solid var(--line);
   -webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);
@@ -45,14 +40,8 @@ header .bar{width:24px;height:2px;border-radius:2px;background:var(--w2)}
 .search input{flex:1;border:0;outline:0;background:transparent;font-size:14px;color:var(--w)}
 .search input::placeholder{color:var(--w3)}
 .chiprow{position:relative;display:flex;align-items:center;gap:12px;margin-bottom:16px}
-.marquee{flex:1;min-width:0;overflow:hidden;height:34px;position:relative;display:flex;align-items:center;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.marquee em{font-style:normal;white-space:nowrap;font-size:11px;color:rgba(255,255,255,.78);letter-spacing:.3px;
-  text-shadow:0 0 12px rgba(255,255,255,.30),0 1px 2px rgba(0,0,0,.5);
-  animation:marq 17s linear infinite, marqHi 3.4s ease-in-out infinite}
-@keyframes marq{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
-@keyframes marqHi{0%,100%{filter:brightness(1)}50%{filter:brightness(1.55)}}
-@media (prefers-reduced-motion:reduce){.marquee em{animation:none;transform:none;opacity:.85}}
+.marquee{flex:1;min-width:0;overflow:hidden;height:34px;position:relative;display:flex;align-items:center}
+.marquee em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:11px;color:rgba(255,255,255,.62);letter-spacing:.2px}
 .sortbtn{flex:none;display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:14px;
   background:var(--glass);border:1px solid var(--line);color:var(--w);font-size:12px;font-weight:500;white-space:nowrap;
   -webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
@@ -305,7 +294,7 @@ header .bar{width:24px;height:2px;border-radius:2px;background:var(--w2)}
 <div class="search g"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
 <input id="q" placeholder="搜索游戏" oninput="render()"></div>
 <div class="chiprow">
-  <div class="marquee"><em>部分图片与游戏内容不符，直接下载游戏本体即可 · 部分图片与游戏内容不符，直接下载游戏本体即可</em></div>
+  <div class="marquee"><em>图片仅供参考，请以游戏名下载本体</em></div>
   <div class="sortbtn" id="sortbtn" onclick="toggleSort()"><span>字母排序</span><i class="arw">&#9662;</i></div>
   <div class="sortmenu" id="sortmenu">
     <div class="smhead">按文件名首字母排序 · A → Z</div>
@@ -349,6 +338,8 @@ header .bar{width:24px;height:2px;border-radius:2px;background:var(--w2)}
 var G=window.GAMES||[], cats=['全部'];
 var FEAT=window.FEATURED||[], featIdx=0, featTimer=null;
 var cur='全部', letterFilter='', curItem=null, curLink=0, curShot=0, timer=null;
+/* 分批渲染：首屏只放一页，滚动到底再追加，避免一次性生成 177 张卡导致打开卡顿 */
+var PAGE_SIZE=24, RENDER={list:[],page:1,done:false};
 var AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 /* 任何来自原生层的异常文本都不直接显示，统一换成短中文提示 */
@@ -376,7 +367,7 @@ function filtered(){
  if(letterFilter||q)l.sort(function(a,b){var r=a.letter.localeCompare(b.letter);if(!r)r=a.name.localeCompare(b.name);return r});
  else if(order){var pos={};order.forEach(function(id,i){pos[id]=i});l.sort(function(a,b){return (pos[a.id]===undefined?1e9:pos[a.id])-(pos[b.id]===undefined?1e9:pos[b.id])})}
  return l}
-function cover(g){return g.covers.length?'<img src="'+g.covers[0]+'" alt="">':''}
+function cover(g,lazy){return g.covers.length?'<img src="'+g.covers[0]+'" alt=""'+(lazy?' loading="lazy" decoding="async"':'')+'>':''}
 function drawHero(){
  var hero=document.getElementById('hero');
  if(!FEAT.length||!listHasFeatured()){hero.innerHTML='';return}
@@ -424,21 +415,38 @@ function bindHeroSwipe(){
  window.addEventListener('mousemove',function(e){move(e.clientX,e.clientY)});
  window.addEventListener('mouseup',function(e){up(e.clientX,e.clientY)});
 }
+function cardHTML(g){
+ return '<div class="gcard" onclick="openSheet(\''+g.id+'\')">'+cover(g,true)+'<div class="shade"></div><div class="topr"><span class="eng">&#9635; '+esc(g.tag)+'</span><span class="more">&#8226;&#8226;&#8226;</span></div><div class="gt">'+esc(g.name)+'</div></div>';
+}
+function renderPage(){
+ var list=RENDER.list, start=(RENDER.page-1)*PAGE_SIZE, end=Math.min(start+PAGE_SIZE,list.length);
+ if(start>=list.length){RENDER.done=true;return}
+ var grouped=!!letterFilter||!!document.getElementById('q').value.trim();
+ var html='',last='';
+ for(var i=start;i<end;i++){var g=list[i];
+   if(grouped&&g.letter!==last){last=g.letter;html+='<div class="group">'+esc(last)+'</div>'}
+   html+=cardHTML(g);
+ }
+ document.getElementById('grid').insertAdjacentHTML('beforeend',html);
+ RENDER.page++;RENDER.done=end>=list.length;
+}
 function render(){
  var list=filtered();
  document.getElementById('count').textContent='共 '+list.length+' 项'+(letterFilter?' · 首字母 '+letterFilter:'');
  var hero=document.getElementById('hero');
  if(list.length){drawHero()}
  else hero.innerHTML='';
- var html='', last='';
- var grouped=!!letterFilter||!!document.getElementById('q').value.trim();
- list.forEach(function(g){
-   if(grouped&&g.letter!==last){last=g.letter;html+='<div class="group">'+esc(last)+'</div>'}
-   html+='<div class="gcard" onclick="openSheet(\''+g.id+'\')">'+cover(g)+'<div class="shade"></div><div class="topr"><span class="eng">&#9635; '+esc(g.tag)+'</span><span class="more">&#8226;&#8226;&#8226;</span></div><div class="gt">'+esc(g.name)+'</div></div>';
- });
- document.getElementById('grid').innerHTML=html||'<div class="empty">没有找到相关资源</div>';
+ RENDER.list=list;RENDER.page=1;RENDER.done=false;
+ document.getElementById('grid').innerHTML=list.length?'':'<div class="empty">没有找到相关资源</div>';
+ renderPage();
  document.querySelectorAll('.chip').forEach(function(el,i){el.classList.toggle('on',cats[i]===cur)});
 }
+/* 滚动到底部附近自动追加下一页 */
+window.addEventListener('scroll',function(){
+ if(RENDER.done||RENDER.loading)return;
+ var d=document.documentElement;
+ if(d.scrollTop+d.clientHeight>=d.scrollHeight-700){RENDER.loading=true;renderPage();RENDER.loading=false}
+},{passive:true});
 function find(id){for(var i=0;i<G.length;i++)if(G[i].id===id)return G[i]}
 function openSheet(id){curItem=find(id);curLink=0;curShot=0;drawSheet();document.getElementById('mask').classList.add('on');document.getElementById('sheet').classList.add('on')}
 function closeSheet(){document.getElementById('mask').classList.remove('on');var s=document.getElementById('sheet');s.classList.remove('on');s.style.transform='';curItem=null}
