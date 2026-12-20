@@ -1,8 +1,8 @@
 {
-  "version": 16,
-  "uiVersion": 28,
+  "version": 17,
+  "uiVersion": 29,
   "uiFile": "index.html",
-  "note": "修复部分手机点更新无反应、进度条不动，下载失败自动换线重试",
+  "note": "修复数据不一致（旧缓存强制刷新为177款），修复勾选框点不了",
   "patch": "patch.json",
   "count": 177
 }
