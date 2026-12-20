@@ -1,8 +1,8 @@
 {
   "version": 16,
-  "uiVersion": 26,
+  "uiVersion": 27,
   "uiFile": "index.html",
-  "note": "修复部分手机底部白边遮挡、打开卡顿、公告重叠",
+  "note": "新增QQ群支持弹窗（7天免弹），选妃支持左右翻页",
   "patch": "patch.json",
   "count": 177
 }

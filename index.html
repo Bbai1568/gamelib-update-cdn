@@ -141,8 +141,8 @@ header .bar{width:24px;height:2px;border-radius:2px;background:var(--w2)}
 .pcard .pcm{font-size:11px;color:var(--w2);margin-top:5px}
 .pcard .pclike,.pcard .pcnope{position:absolute;top:22px;font-size:15px;font-weight:700;letter-spacing:2px;
   padding:6px 14px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .12s}
-.pcard .pclike{left:18px;color:#dfffe8;border:2px solid rgba(140,255,180,.85);transform:rotate(-12deg)}
-.pcard .pcnope{right:18px;color:#ffe0e0;border:2px solid rgba(255,150,150,.85);transform:rotate(12deg)}
+.pcard .pclike{left:18px;color:rgba(255,255,255,.94);border:2px solid rgba(255,255,255,.72);transform:rotate(-12deg)}
+.pcard .pcnope{right:18px;color:rgba(255,255,255,.94);border:2px solid rgba(255,255,255,.72);transform:rotate(12deg)}
 /* 卡片内右下角"点击下载"：柔和毛玻璃，融进卡片不突兀 */
 .pcard .pcdl{position:absolute;right:12px;bottom:12px;z-index:4;display:flex;align-items:center;gap:5px;
   padding:7px 12px;border-radius:999px;font-size:12px;font-weight:400;color:rgba(255,255,255,.62);white-space:nowrap;
@@ -171,6 +171,32 @@ header .bar{width:24px;height:2px;border-radius:2px;background:var(--w2)}
 .pickdlg .pdacts button{flex:1;border-radius:12px;padding:12px;font-size:13px;cursor:pointer}
 .pickdlg .pdacts .a1{background:rgba(255,255,255,.9);color:#15161c;border:1px solid transparent;font-weight:500}
 .pickdlg .pdacts .a2{background:rgba(255,255,255,.045);border:1px solid var(--line);color:var(--w)}
+/* ===== 支持弹窗：QQ群 · 每次打开提示 · 7天免弹 ===== */
+.supmask{position:fixed;inset:0;z-index:26;display:none;align-items:center;justify-content:center;padding:26px;
+  background:rgba(6,7,12,.52);-webkit-backdrop-filter:blur(10px) saturate(125%);backdrop-filter:blur(10px) saturate(125%)}
+.supmask.on{display:flex}
+.supdlg{width:100%;max-width:380px;border-radius:24px;padding:26px 22px 22px;position:relative;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(120,120,140,.16),transparent 70%),var(--glass3);
+  border:1px solid rgba(255,255,255,.2);
+  -webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%);
+  box-shadow:0 26px 70px rgba(0,0,0,.62),var(--hi);transform:scale(.92);opacity:0;
+  transition:transform .28s cubic-bezier(.2,.9,.3,1.15),opacity .24s}
+.supmask.on .supdlg{transform:scale(1);opacity:1}
+.supclose{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.1);border:1px solid var(--line);color:var(--w);font-size:16px;cursor:pointer;
+  -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+.supdlg h2{font-size:18px;font-weight:600;color:var(--w);text-align:center;margin:2px 0 16px;letter-spacing:.5px;line-height:1.4}
+.supdlg .supdesc{font-size:13px;color:rgba(255,255,255,.8);line-height:1.85;margin:0 2px 16px}
+.supqq{display:inline-flex;align-items:center;gap:9px;padding:9px 14px;border-radius:12px;margin:0 0 18px;
+  background:rgba(255,255,255,.06);border:1px solid var(--line);box-shadow:var(--hi)}
+.supqq .lbl{font-size:12px;color:var(--w2)}
+.supqq .num{font-size:16px;font-weight:600;color:var(--w);letter-spacing:.5px}
+.supcopy{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:14px;cursor:pointer;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:var(--w);font-size:14px;font-weight:500;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:var(--hi);transition:background .2s}
+.supcopy:active{background:rgba(255,255,255,.22)}
+.supcheck{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;font-size:12px;color:var(--w3);cursor:pointer}
+.supcheck input{width:16px;height:16px;accent-color:rgba(255,255,255,.8);cursor:pointer;margin:0}
 .pickempty{position:absolute;color:var(--w2);font-size:14px;text-align:center;line-height:1.9}
 .pickempty b{display:block;font-size:34px;margin-bottom:8px}
 .pickrestart{margin-top:16px;padding:11px 22px;border-radius:12px;font-size:13px;color:var(--w);cursor:pointer;
@@ -326,10 +352,20 @@ header .bar{width:24px;height:2px;border-radius:2px;background:var(--w2)}
   </div>
 </div>
 <div class="pickmask" id="pickmask" onclick="pickBlankClose(event)">
-  <div class="picktop"><div><span class="pt">开始选妃</span><span class="pc" id="pickcount"></span></div><div class="pickclose" onclick="closePick()">&#10005;</div></div>
+  <div class="picktop"><div><span class="pt">开始选妃</span></div><div class="pickclose" onclick="closePick()">&#10005;</div></div>
   <div class="pickstage" id="pickstage"></div>
   <div class="pickdlg" id="pickdlg" onclick="event.stopPropagation()">
     <div class="pdcard" id="pdcard"></div>
+  </div>
+</div>
+<div class="supmask" id="supmask" onclick="supMaskClick(event)">
+  <div class="supdlg" id="supdlg">
+    <div class="supclose" onclick="closeSupport()">&#10005;</div>
+    <h2>你的支持是我最大的动力</h2>
+    <p class="supdesc">如果觉得本产品还不错，可以分享给其他朋友。<br>感兴趣的话，欢迎加入官方QQ群，有问题随时反馈。</p>
+    <div class="supqq"><span class="lbl">官方QQ群</span><span class="num">1137945887</span></div>
+    <div class="supcopy" onclick="copyQQ()">&#128203; 复制群号</div>
+    <label class="supcheck"><input type="checkbox" id="sup7d">7天内不再弹出</label>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -521,7 +557,7 @@ function closePick(){
 }
 function pickCardHTML(g){
  return '<img src="'+g.covers[0]+'" alt=""><div class="pcs"></div>'+
-  '<span class="pclike">喜欢</span><span class="pcnope">不喜欢</span>'+
+  '<span class="pclike">&#8249; 上一个</span><span class="pcnope">下一个 &#8250;</span>'+
   '<div class="pcinfo"><div class="pcn">'+esc(g.name)+'</div><div class="pcm">&#9635; '+esc(g.cat)+' · '+esc(g.tag)+'</div></div>'+
   '<div class="pcdl">&#8681; 点击下载</div>';
 }
@@ -533,13 +569,11 @@ function fillPickCard(el,g){
 /* 三张卡片节点常驻，只换图片/文字，不再每次重建 DOM 导致解码卡顿 */
 function drawPick(){
  var stage=document.getElementById('pickstage');
- var cnt=document.getElementById('pickcount');
  if(PICK.idx>=PICK.list.length){
-   cnt.textContent='';PICK.card=null;
+   PICK.card=null;
    stage.innerHTML='<div class="pickempty"><b>&#127881;</b>已经看完所有封面啦<br>喜欢的记得点卡片下载哦<div class="pickrestart" onclick="restartPick()">重新开始</div></div>';
    return;
  }
- cnt.textContent=(PICK.idx+1)+' / '+PICK.list.length;
  if(!stage.querySelector('#picktopcard')){
    stage.innerHTML='<div class="pcard" id="pcb2"></div><div class="pcard" id="pcb1"></div><div class="pcard" id="picktopcard"></div>';
    var first=pickCardHTML(PICK.list[0]);
@@ -611,11 +645,13 @@ function pickDragStart(x,y){
    if(raf)cancelAnimationFrame(raf);
    pending=null;detach();PICK.cleanup=null;
    if(Math.abs(PICK.dx)>90){
-     var dir=PICK.dx>0?1:-1;
+     var dir=PICK.dx>0?1:-1; // 右滑=上一个(dir>0)，左滑=下一个(dir<0)
+     var next=dir<0?PICK.idx+1:PICK.idx-1;
+     if(next<0){snapBack();return} // 第一张再右滑，回弹不越界
      card.style.transition='transform .3s cubic-bezier(.3,.8,.4,1)';
      card.style.transform='translate3d('+(dir*window.innerWidth)+'px,'+(PICK.dy*0.35+80)+'px,0) rotate('+(dir*26)+'deg)';
      if(like)like.style.opacity='0';if(nope)nope.style.opacity='0';
-     setTimeout(function(){if(PICK.card===card){PICK.idx++;drawPick()}},300);
+     setTimeout(function(){if(PICK.card===card){PICK.idx=next;drawPick()}},300);
    }else if(!PICK.moved){snapBack();pickDownload()}
    else snapBack();
  }
@@ -653,7 +689,21 @@ function pickSetLink(i){curLink=i;var g=curItem,l=g.links[i];
 function closePickDlg(){document.getElementById('pickdlg').classList.remove('on')}
 function pickCopy(){var l=curItem.links[curLink];if(window.Android)Android.copy(l.url);else navigator.clipboard&&navigator.clipboard.writeText(l.url);toast('链接已复制（含提取码）')}
 function pickOpen(){var l=curItem.links[curLink];if(window.Android)Android.open(l.url);else window.open(l.url)}
-function onBack(){if(document.getElementById('pickdlg').classList.contains('on')){closePickDlg();return 1}if(document.getElementById('pickmask').classList.contains('on')){closePick();return 1}if(document.getElementById('udmask').classList.contains('on')){closeUpdateDialog();return 1}if(curItem){closeSheet();return 1}if(document.getElementById('setbox').classList.contains('on')){closeSet();return 1}if(document.getElementById('sortmenu').classList.contains('on')){toggleSort();return 1}return 0}
+/* ===== 支持弹窗：每次打开提示，勾选后7天免弹 ===== */
+var SUP_KEY='gamelib_support_hide';
+function showSupport(){
+ var until=0;try{until=parseInt(localStorage.getItem(SUP_KEY)||'0',10)}catch(e){}
+ if(until&&Date.now()<until)return;
+ document.getElementById('supmask').classList.add('on');
+}
+function closeSupport(){
+ var cb=document.getElementById('sup7d');
+ if(cb&&cb.checked){try{localStorage.setItem(SUP_KEY,String(Date.now()+7*24*3600*1000))}catch(e){}}
+ document.getElementById('supmask').classList.remove('on');
+}
+function supMaskClick(e){if(e.target===document.getElementById('supmask'))closeSupport()}
+function copyQQ(){var qq='1137945887';if(window.Android)Android.copy(qq);else if(navigator.clipboard)navigator.clipboard.writeText(qq);toast('群号已复制')}
+function onBack(){if(document.getElementById('supmask').classList.contains('on')){closeSupport();return 1}if(document.getElementById('pickdlg').classList.contains('on')){closePickDlg();return 1}if(document.getElementById('pickmask').classList.contains('on')){closePick();return 1}if(document.getElementById('udmask').classList.contains('on')){closeUpdateDialog();return 1}if(curItem){closeSheet();return 1}if(document.getElementById('setbox').classList.contains('on')){closeSet();return 1}if(document.getElementById('sortmenu').classList.contains('on')){toggleSort();return 1}return 0}
 function rebuildCats(){cats=['全部']}
 function applyPatch(txt){
  if(!txt)return;
@@ -850,5 +900,5 @@ function onUpdateStatus(st){
  }
  if(o.msg&&o.msg.indexOf('检查中')<0&&o.msg.indexOf('最新')>=0)toast(o.msg);
 }
-rebuildCats();applyPatch(window.Android?Android.getPatch():'');initChips();initLetters();render();bindSwipe();bindPullRefresh();bindHeroSwipe();startHero();paintPickOrb();
+rebuildCats();applyPatch(window.Android?Android.getPatch():'');initChips();initLetters();render();bindSwipe();bindPullRefresh();bindHeroSwipe();startHero();paintPickOrb();showSupport();
 </script></body></html>
