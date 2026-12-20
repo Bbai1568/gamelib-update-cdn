@@ -1,8 +1,8 @@
 {
   "version": 16,
-  "uiVersion": 25,
+  "uiVersion": 26,
   "uiFile": "index.html",
-  "note": "选妃窗口点卡片外空白区域即可关闭",
+  "note": "修复部分手机底部白边遮挡、打开卡顿、公告重叠",
   "patch": "patch.json",
   "count": 177
 }
