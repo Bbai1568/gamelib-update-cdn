@@ -5,5 +5,5 @@
   "note": "修复数据不一致（旧缓存强制刷新为177款），修复勾选框点不了",
   "patch": "patch.json",
   "count": 177,
-  "cdnHash": "1b791107"
+  "cdnHash": "1b7911071f1c300d84f25440f367ccc2832d7b6b"
 }
