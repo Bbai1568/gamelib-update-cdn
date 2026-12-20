@@ -1,0 +1,8 @@
+{
+  "version": 16,
+  "uiVersion": 25,
+  "uiFile": "index.html",
+  "note": "选妃窗口点卡片外空白区域即可关闭",
+  "patch": "patch.json",
+  "count": 177
+}
