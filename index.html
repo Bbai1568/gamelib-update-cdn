@@ -768,6 +768,11 @@ function homeDbl(){
  if(sm&&sm.classList.contains('on'))return;
  var sb=document.getElementById('setbox');
  if(sb&&sb.classList.contains('on'))return;
+ /* 双击复位：清空分类/字母/搜索筛选，恢复完整首页 */
+ cur='全部';letterFilter='';
+ var q=document.getElementById('q');if(q)q.value='';
+ var sortbtn=document.getElementById('sortbtn');if(sortbtn)sortbtn.classList.remove('on');
+ initChips();initLetters();
  shuffleGames();
 }
 function prDamp(raw){return PR_MAX*(1-Math.exp(-raw/130))}
