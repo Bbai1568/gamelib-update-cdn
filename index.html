@@ -405,9 +405,25 @@ function setLetter(c){
  document.getElementById('sortbtn').classList.toggle('on',!!c);
  initLetters();render();window.scrollTo(0,0);
  if(c)toast('按首字母 '+c+' 排序');}
+/* 搜索同音字归一化：中文输入法常见误写，如输入"赛雷卡"也能找到"塞雷卡" */
+var HOMO_GROUPS=['赛塞'];
+function normQ(s){
+ s=String(s||'').toLowerCase();
+ var out='';
+ for(var i=0;i<s.length;i++){
+  var c=s.charAt(i),mapped=c;
+  for(var j=0;j<HOMO_GROUPS.length;j++){
+   var grp=HOMO_GROUPS[j],p=grp.indexOf(c);
+   if(p>=0){mapped=grp.charAt(0);break}
+  }
+  out+=mapped;
+ }
+ return out;
+}
 function filtered(){
- var q=document.getElementById('q').value.trim().toLowerCase();
- var l=G.filter(function(g){return (cur==='全部'||g.cat===cur)&&(!q||g.name.toLowerCase().indexOf(q)>=0||g.tag.toLowerCase().indexOf(q)>=0)&&(!letterFilter||g.letter===letterFilter)});
+ var q=normQ(document.getElementById('q').value.trim());
+ /* 只按游戏名匹配，不再匹配 tag（网盘名"迅雷网盘"会让搜"雷"命中全部） */
+ var l=G.filter(function(g){return (cur==='全部'||g.cat===cur)&&(!q||normQ(g.name).indexOf(q)>=0)&&(!letterFilter||g.letter===letterFilter)});
  if(letterFilter||q)l.sort(function(a,b){var r=a.letter.localeCompare(b.letter);if(!r)r=a.name.localeCompare(b.name);return r});
  else if(order){var pos={};order.forEach(function(id,i){pos[id]=i});l.sort(function(a,b){return (pos[a.id]===undefined?1e9:pos[a.id])-(pos[b.id]===undefined?1e9:pos[b.id])})}
  return l}
@@ -468,7 +484,7 @@ function cardHTML(g){
 function renderPage(){
  var list=RENDER.list, start=(RENDER.page-1)*PAGE_SIZE, end=Math.min(start+PAGE_SIZE,list.length);
  if(start>=list.length){RENDER.done=true;return}
- var grouped=!!letterFilter||!!document.getElementById('q').value.trim();
+ var grouped=!!letterFilter;
  var html='',last='';
  for(var i=start;i<end;i++){var g=list[i];
    if(grouped&&g.letter!==last){last=g.letter;html+='<div class="group">'+esc(last)+'</div>'}
