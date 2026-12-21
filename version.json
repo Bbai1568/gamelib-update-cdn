@@ -1,12 +1,12 @@
 {
-  "version": 19,
-  "uiVersion": 32,
+  "version": 20,
+  "uiVersion": 33,
   "uiFile": "index.html",
-  "note": "界面优化：新增标签改为与网盘标签一致的毛玻璃样式",
+  "note": "新增11款乙女游戏及高清封面；双击顶部标题栏可回到首页并刷新",
   "patch": "patch.json",
   "imageFile": "img0.json",
   "imageParts": 7,
-  "imageVer": 3,
-  "count": 490,
-  "cdnHash": "6ae6a7612cef01326da83b7402e1295f5ad7413e"
+  "imageVer": 4,
+  "count": 501,
+  "cdnHash": "1b7911071f1c300d84f25440f367ccc2832d7b6b"
 }
