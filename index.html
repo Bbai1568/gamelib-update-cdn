@@ -33,8 +33,7 @@ body:before{content:"";position:fixed;inset:-30%;z-index:-2;pointer-events:none;
   -webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);
   box-shadow:var(--hi),var(--sh)}
 .app{max-width:480px;margin:0 auto;padding:0 16px 108px;transition:transform .42s cubic-bezier(.2,.9,.25,1.25)}
-header{display:flex;align-items:center;gap:10px;padding:26px 4px 16px;position:sticky;top:0;z-index:20;-webkit-user-select:none;user-select:none;transition:background .25s,border-color .25s}
-header.stuck{background:rgba(12,13,18,.78);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border-bottom:1px solid var(--line)}
+header{display:flex;align-items:center;gap:10px;padding:26px 4px 16px}
 header h1{font-size:22px;margin:0;flex:1;font-weight:600;letter-spacing:2px;color:var(--w)}
 header .bar{width:24px;height:2px;border-radius:2px;background:var(--w2)}
 .search{display:flex;align-items:center;gap:10px;border-radius:16px;padding:13px 16px;margin-bottom:14px}
@@ -325,7 +324,7 @@ header .bar{width:24px;height:2px;border-radius:2px;background:var(--w2)}
   </div>
 </div>
 <div class="app" id="app">
-<header ondblclick="headerDbl()"><h1>游戏库</h1><div class="bar"></div></header>
+<header><h1>游戏库</h1><div class="bar"></div></header>
 <div class="search g"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
 <input id="q" placeholder="搜索游戏" oninput="render()"></div>
 <div class="chiprow">
@@ -342,7 +341,7 @@ header .bar{width:24px;height:2px;border-radius:2px;background:var(--w2)}
 <div class="grid" id="grid"></div>
 </div>
 <div class="navbar">
-<div class="navitem on"><span class="ni">&#127918;</span>游戏库</div>
+<div class="navitem on" onclick="homeTap()"><span class="ni">&#127918;</span>游戏库</div>
 <div class="navitem pickbtn" onclick="openPick()"><span class="pickorb" id="pickorb"></span><span class="picklabel">开始选妃</span></div>
 <div class="navitem" onclick="doCheck()"><span class="ni">&#8635;</span>检查更新</div>
 </div>
@@ -492,8 +491,6 @@ function render(){
 /* 滚动到底部附近自动追加下一页 */
 window.addEventListener('scroll',function(){
  var d=document.documentElement;
- var hd=document.querySelector('header');
- if(hd){if(d.scrollTop>8)hd.classList.add('stuck');else hd.classList.remove('stuck')}
  if(RENDER.done||RENDER.loading)return;
  if(d.scrollTop+d.clientHeight>=d.scrollHeight-700){RENDER.loading=true;renderPage();RENDER.loading=false}
 },{passive:true});
@@ -755,9 +752,15 @@ function shuffleGames(){
  order=arr.map(function(g){return g.id});
  render();window.scrollTo(0,0);
 }
-/* 双击顶部"游戏库"标题栏：回到首页顶部并刷新（静默，不弹任何提示）。
-   复用下拉刷新的 shuffleGames（重排+scrollTo(0,0)），行为一致；弹窗打开时不触发。 */
-function headerDbl(){
+/* 双击底部"游戏库"按钮：刷新一遍并回到首页（回退到主界面），静默不弹提示。
+   用点击时间戳判定双击（WebView 的 dblclick 在部分机型不可靠），400ms 内两次点击即触发。 */
+var _homeTapT=0;
+function homeTap(){
+ var t=Date.now();
+ if(t-_homeTapT<400){_homeTapT=0;homeDbl();return}
+ _homeTapT=t;
+}
+function homeDbl(){
  if(PR&&PR.busy)return;
  var sh=document.getElementById('sheet');
  if(sh&&sh.classList.contains('on'))return;

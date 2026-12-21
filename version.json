@@ -1,12 +1,12 @@
 {
   "version": 20,
-  "uiVersion": 33,
+  "uiVersion": 34,
   "uiFile": "index.html",
-  "note": "新增11款乙女游戏及高清封面；双击顶部标题栏可回到首页并刷新",
+  "note": "新增11款乙女游戏及高清封面；双击底部游戏库按钮可刷新并回到首页",
   "patch": "patch.json",
   "imageFile": "img0.json",
   "imageParts": 7,
   "imageVer": 4,
   "count": 501,
-  "cdnHash": "81f05e796139f2a1752a4d9ff03f68dd395987e9"
+  "cdnHash": "1b7911071f1c300d84f25440f367ccc2832d7b6b"
 }
