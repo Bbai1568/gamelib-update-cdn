@@ -4,8 +4,9 @@
   "uiFile": "index.html",
   "note": "全库升级为490款高清封面（16:9主图+4:3选妃图），修复更新进度与同步问题",
   "patch": "patch.json",
-  "imageFile": "images.zip",
-  "imageVer": 2,
+  "imageFile": "img0.json",
+  "imageParts": 7,
+  "imageVer": 3,
   "count": 490,
-  "cdnHash": "871f5ebe836e2a912fdf109da6f86b43a3fe64fb"
+  "cdnHash": "1b7911071f1c300d84f25440f367ccc2832d7b6b"
 }
