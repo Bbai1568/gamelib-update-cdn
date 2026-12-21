@@ -1,9 +1,11 @@
 {
-  "version": 17,
-  "uiVersion": 29,
+  "version": 19,
+  "uiVersion": 31,
   "uiFile": "index.html",
-  "note": "修复数据不一致（旧缓存强制刷新为177款），修复勾选框点不了",
+  "note": "全库升级为490款高清封面（16:9主图+4:3选妃图），修复更新进度与同步问题",
   "patch": "patch.json",
-  "count": 177,
+  "imageFile": "images.zip",
+  "imageVer": 2,
+  "count": 490,
   "cdnHash": "1b7911071f1c300d84f25440f367ccc2832d7b6b"
 }
