@@ -1,12 +1,12 @@
 {
-  "version": 20,
+  "version": 21,
   "uiVersion": 36,
   "uiFile": "index.html",
-  "note": "新增11款乙女游戏及高清封面；修复搜索匹配与分组；双击底部游戏库按钮可清除筛选并刷新回首页",
+  "note": "新增《夏之痕》高清封面；原有封面画质保持不变",
   "patch": "patch.json",
   "imageFile": "img0.json",
   "imageParts": 7,
-  "imageVer": 4,
-  "count": 501,
+  "imageVer": 5,
+  "count": 502,
   "cdnHash": "87467b92ade09e613d6b08d9eb7f962afbe03c75"
 }
